@@ -1,7 +1,7 @@
 export function matches(rule, answers) {
   if ('all' in rule) return rule.all.every(r => matches(r, answers));
   if ('any' in rule) return rule.any.some(r => matches(r, answers));
-  const value = answers[rule.field];
+  const value = Object.hasOwn(answers,rule.field) ? answers[rule.field] : undefined;
   if ('equals' in rule) return value === rule.equals;
   if ('notEquals' in rule) return value !== rule.notEquals;
   if ('in' in rule) return rule.in.includes(value);
