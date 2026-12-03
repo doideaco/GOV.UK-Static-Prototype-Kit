@@ -6,7 +6,7 @@
     "assets": "node tooling/build-assets.mjs",
     "build": "npm run assets && eleventy --config=tooling/eleventy.config.mjs",
     "dev": "npm run assets && concurrently -k \"node tooling/watch-assets.mjs\" \"eleventy --config=tooling/eleventy.config.mjs --serve\"",
-    "preview": "http-server _site -p 8080 -c-1",
+    "preview": "node tooling/serve.mjs",
     "typecheck": "tsc",
     "test": "vitest run tests/unit",
     "check": "npm run typecheck && npm test && npm run build && node tooling/check-output.mjs",
@@ -15,7 +15,7 @@
     "test:gate": "PUBLIC_DEMO_GATE_ENABLED=true BASE_PATH=/sample-repo/ npm run build && TEST_DEMO_GATE=true BASE_PATH=/sample-repo/ playwright test gate.spec.ts",
     "test:visual": "VISUAL_TESTS=true playwright test visual.spec.ts",
     "build:encrypted": "node tooling/encryption/build.mjs",
-    "preview:encrypted": "http-server _encrypted -p 8080 -c-1",
+    "preview:encrypted": "node tooling/serve.mjs --encrypted",
     "test:encrypted": "node tooling/encryption/test.mjs"
   },
   "keywords": [],

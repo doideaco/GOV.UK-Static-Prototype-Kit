@@ -11,3 +11,15 @@ test('serializes and restores native controls, clearing unchecked groups',async(
  await expect(page.locator('[name="text"]')).toHaveValue('Restored');await expect(page.locator('[name="radio"][value="yes"]')).toBeChecked();await expect(page.locator('[name="boxes"][value="a"]')).not.toBeChecked();
  const cleared=await page.evaluate(()=> (window as any).FormHelpers.serialize(document.querySelector('form')));expect(cleared.boxes).toEqual([]);expect(cleared.multiple).toEqual(['b']);
 });
+
+test('form answers ignore reserved names and inherited properties',async({page})=>{
+ test.skip(process.env.TEST_DEMO_GATE === 'true');
+ const bundle=await build({entryPoints:['src/assets/scripts/forms.ts'],bundle:true,write:false,format:'iife',globalName:'FormHelpers'});
+ await page.setContent('<form><input name="__proto__" value="bad"><input name="constructor" value="bad"><input name="prototype" value="bad"><input name="toString" value="Own answer"><input name="name" value="Robin"><input name="inherited" value="Unchanged"></form>');
+ await page.addScriptTag({content:bundle.outputFiles[0].text});
+ expect(await page.evaluate(()=>(window as any).FormHelpers.serialize(document.querySelector('form')))).toEqual({name:'Robin',toString:'Own answer',inherited:'Unchanged'});
+ await page.evaluate(()=>{const answers=Object.create({inherited:'Injected'});answers.name='Example';(window as any).FormHelpers.restore(document.querySelector('form'),answers);});
+ await expect(page.locator('[name="name"]')).toHaveValue('Example');
+ await expect(page.locator('[name="inherited"]')).toHaveValue('Unchanged');
+ await expect(page.locator('[name="toString"]')).toHaveValue('Own answer');
+});
