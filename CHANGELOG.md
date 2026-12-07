@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Review the GOV.UK Prototype Kit 14.0.4 URL traversal/session fix against the static architecture; document applicability without importing Express or server sessions.
+- Harden the static preview/test server against malformed paths, traversal and symlinks outside its output folder; bind preview to localhost and use it for ordinary and encrypted previews.
+- Reject reserved answer keys on form serialization and storage read/write; restore and branch only on own answer properties.
+- Update the locked transitive `ws` dependency from 8.22.0 to 8.23.1 to address GHSA-37g9-w4hg-h9qr.
+
+
 - Decrypt encrypted prototypes once per session: a service worker serves the decrypted pages, so moving between pages no longer downloads or decrypts the payload. Falls back to rendering in place where service workers are unavailable.
 - Compress the encrypted payload before encryption and keep text files as text inside it; envelope format 2, format 1 still accepted.
 - Revalidate the encrypted payload instead of skipping the cache, and reference unlock assets and the payload by content hash.
