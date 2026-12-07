@@ -348,7 +348,7 @@ Read the [encrypted export guide](docs/encrypted-export.md) for the exact publis
 - **New deploys.** At most once a minute, moving between pages checks whether a new version has been published. If it has, the decrypted pages are cleared and the new version loads. A new deploy has a new salt, so people need the passphrase again.
 - **Safari and other browsers.** The encrypted suite runs in WebKit as well as Chromium. Where a browser has no service workers, or one does not start within 3 seconds, each page is decrypted and shown in place instead.
 
-**Decrypted pages stay on the device.** Readable copies of every page remain in the browser after the tab closes. They are cleared when someone locks the prototype, opens it in a tab without an unlocked session, or a new version is deployed. Closing the tab does not clear them: a service worker cannot detect that. Ask research participants to select **Lock prototype** when they finish, especially on shared devices.
+**Decrypted pages stay on the device.** Readable copies of every page remain in the browser after the tab closes. They are cleared when someone locks the prototype, opens it in a tab without an unlocked session, or a new version is deployed. Closing the tab does not clear them: a service worker cannot detect that. Ask research participants to select **Lock prototype**, in the footer, when they finish, especially on shared devices.
 
 ### For material that requires access control
 

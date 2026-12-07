@@ -8,6 +8,7 @@
 - Identify each deploy by its payload salt, check for new deploys at most once a minute, and break reload loops, fixing a loop and per-page lag in Safari.
 - Show "Opening prototype" instead of the passphrase form when an unlocked tab opens a page, restore the form after 8 seconds if opening stalls, and keep "Unlocking prototype" until the page changes.
 - Add a skip link and header and footer landmarks to the unlock screen.
+- Move **Lock prototype** from a button below the page content to a link in the footer. Pages without a GOV.UK footer keep the button.
 - Run the encrypted suite in WebKit as well as Chromium, locally and in CI.
 - Fix GOV.UK Frontend components not starting: add the `govuk-frontend-supported` body class.
 - Allow Eleventy pagination templates, which compute their permalinks, in route validation.
