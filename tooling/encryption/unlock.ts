@@ -105,10 +105,6 @@ function render(archive: Archive, data: Envelope) {
     if (style) el.setAttribute('style',rewriteCss(style,relativeTo));
   });
   doc.querySelectorAll('style').forEach(style => { style.textContent = rewriteCss(style.textContent || '',relativeTo); });
-  const nav = doc.createElement('nav'); nav.setAttribute('aria-label','Encrypted prototype');
-  nav.className = 'govuk-width-container govuk-!-padding-bottom-4';
-  const lock = doc.createElement('button'); lock.type = 'button'; lock.className = 'govuk-button govuk-button--secondary'; lock.textContent = 'Lock prototype'; lock.dataset.encryptedLock = '';
-  nav.append(lock); (doc.querySelector('main') || doc.body).after(nav);
   // Parse the prototype's namespace before replacing the unlock screen.
   let prototypeConfig: any;
   try { prototypeConfig = JSON.parse(doc.querySelector('#prototype-config')?.textContent || '{}'); } catch {}
@@ -117,13 +113,14 @@ function render(archive: Archive, data: Envelope) {
   controls.textContent = `(${installLock.toString()})(${JSON.stringify(settings).replace(/</g,'\\u003c')});`;
   doc.body.append(controls);
   document.open();
-  document.write('<!doctype html>\n' + doc.documentElement.outerHTML);
+  document.write('<!doctype html>\n' + withLock(doc.documentElement.outerHTML));
   document.close();
 }
 // Installed by the new document's parser, rather than on the document being replaced.
 function installLock(settings: {base:string;site:any;blobUrls:string[]}) {
   const credential = 'govuk-static-kit:encrypted:' + settings.base;
-  document.querySelector('[data-encrypted-lock]')!.addEventListener('click', () => {
+  document.querySelector('[data-encrypted-lock]')!.addEventListener('click', event => {
+    event.preventDefault();
     try { sessionStorage.removeItem(credential); sessionStorage.removeItem(credential + ':installs'); } catch {}
     const site = settings.site;
     if (site) {
@@ -161,7 +158,17 @@ function pageGuard(settings: {credential:string}) {
   setTimeout(reload, 3000);
 }
 const serialise = (value: unknown) => JSON.stringify(value).replace(/</g,'\\u003c');
+// "Lock prototype" goes in the footer's links, as a GOV.UK footer link. A page without a GOV.UK or Defra
+// footer gets a button after its main content instead.
+const lockLink = '<li class="govuk-footer__inline-list-item"><a class="govuk-footer__link" href="#" data-encrypted-lock>Lock prototype</a></li>';
 const lockNav = '<nav aria-label="Encrypted prototype" class="govuk-width-container govuk-!-padding-bottom-4"><button type="button" class="govuk-button govuk-button--secondary" data-encrypted-lock>Lock prototype</button></nav>';
+function withLock(html: string) {
+  const list = html.match(/<ul class="govuk-footer__inline-list[^"]*">/);
+  if (list) return html.replace(list[0], list[0] + lockLink);
+  const meta = html.match(/<div class="govuk-footer__meta-item govuk-footer__meta-item--grow">/);
+  if (meta) return html.replace(meta[0], meta[0] + '<h2 class="govuk-visually-hidden">Support links</h2><ul class="govuk-footer__inline-list">' + lockLink + '</ul>');
+  return html.replace('</main>', '</main>' + lockNav);
+}
 
 // Decrypt once: hand every file to the service worker, then reload so it serves the real page.
 // Returns false when service workers are unavailable, so the caller can render in place instead.
@@ -192,9 +199,8 @@ async function installWithServiceWorker(archive: Archive, data: Envelope) {
     for (const [path, entry] of Object.entries(archive.files)) {
       let bytes = decodeFile(entry);
       if (entry.type === 'text/html') {
-        const html = new TextDecoder().decode(bytes)
+        const html = withLock(new TextDecoder().decode(bytes))
           .replace(/<head([^>]*)>/i, match => match + guard)
-          .replace('</main>', '</main>' + lockNav)
           .replace('</body>', controls + '</body>');
         bytes = new TextEncoder().encode(html);
       }

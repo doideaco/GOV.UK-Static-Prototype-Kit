@@ -50,7 +50,7 @@ test('unlock errors, full journey, editing, reload, lock and browser Back',async
  await expect(page.locator('[data-answer="full-name"]')).toHaveText('Edited Example');
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  await page.getByRole('button',{name:'Accept and send'}).click();await expect(page.getByRole('heading',{name:'Request complete'})).toBeVisible();
- expect(errors).toEqual([]);await page.getByRole('button',{name:'Lock prototype',exact:true}).click();expect(errors).toEqual([]);await expect(page.getByRole('heading',{name:'Unlock this prototype'})).toBeVisible();
+ expect(errors).toEqual([]);await page.getByRole('contentinfo').getByRole('link',{name:'Lock prototype',exact:true}).click();expect(errors).toEqual([]);await expect(page.getByRole('heading',{name:'Unlock this prototype'})).toBeVisible();
  await page.goBack();await expect(page.getByRole('heading',{name:'Unlock this prototype'})).toBeVisible();
  await unlock(page);await expect(page.getByRole('heading',{name:'Check your answers'})).toBeVisible();await page.goto(base+'example/name/');await expect(page.getByLabel('What is your name?')).toHaveValue('');
  expect(errors).toEqual([]);
@@ -58,7 +58,7 @@ test('unlock errors, full journey, editing, reload, lock and browser Back',async
 test('scenario deep links and ciphertext corruption',async({page})=>{
  await page.goto(base+'example/start/?scenario=ineligible-applicant');await unlock(page);
  await expect(page.getByRole('heading',{name:'You cannot use this service'})).toBeVisible();await page.reload();await expect(page.getByRole('heading',{name:'You cannot use this service'})).toBeVisible();
- await page.getByRole('button',{name:'Lock prototype',exact:true}).click();
+ await page.getByRole('contentinfo').getByRole('link',{name:'Lock prototype',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Unlock this prototype'})).toBeVisible();
  await page.evaluate(async()=>{for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();});
  await page.route('**/__encrypted/payload.json*',async route=>{const response=await route.fetch();const data=await response.json();const last=data.payload.at(-1);data.payload=data.payload.slice(0,-1)+(last==='0'?'1':'0');await route.fulfill({json:data});});
@@ -115,7 +115,7 @@ test('locking clears the decrypted pages, and Back does not restore them',async(
  await page.goto(base+'example/name/');await unlock(page);await expect(page.getByLabel('What is your name?')).toBeVisible();
  await page.getByLabel('What is your name?').fill('Back Example');await page.getByRole('button',{name:'Continue',exact:true}).click();
  await expect(page.getByLabel('Yes',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Lock prototype',exact:true}).click();
+ await page.getByRole('contentinfo').getByRole('link',{name:'Lock prototype',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Unlock this prototype'})).toBeVisible();
  expect(await decryptedCaches(page)).toBe(0);
  // Back to the name page: it must load the unlock screen, not a decrypted copy.
@@ -181,7 +181,7 @@ test('locking resets the loop breaker',async({page})=>{
  for (let i=0;i<3;i++) {
   await unlock(page);await expect(page.getByLabel('What is your name?')).toBeVisible();
   expect(await decryptedCaches(page)).toBe(1);
-  await page.getByRole('button',{name:'Lock prototype',exact:true}).click();
+  await page.getByRole('contentinfo').getByRole('link',{name:'Lock prototype',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Unlock this prototype'})).toBeVisible();
  }
 });
@@ -221,7 +221,7 @@ test('without service workers, unlocking renders in place',async({browser})=>{
  await page.getByLabel('What is your name?').fill('In Place Example');await page.getByRole('button',{name:'Continue',exact:true}).click();
  await page.getByLabel('Yes',{exact:true}).check();await page.getByRole('button',{name:'Continue',exact:true}).click();
  await expect(page.locator('[data-answer="full-name"]')).toHaveText('In Place Example');
- await page.getByRole('button',{name:'Lock prototype',exact:true}).click();
+ await page.getByRole('contentinfo').getByRole('link',{name:'Lock prototype',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Unlock this prototype'})).toBeVisible();
  await context.close();
 });
