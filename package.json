@@ -31,14 +31,14 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.65.1",
-    "@types/node": "26.6.11",
-    "concurrently": "10.0.7",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "concurrently": "10.1.0",
     "esbuild": "0.28.2",
     "http-server": "14.1.1",
     "sass": "1.108.2",
     "staticrypt": "3.5.4",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "private": true,
